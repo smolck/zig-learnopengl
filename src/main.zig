@@ -72,12 +72,11 @@ pub fn main() !void {
     fragmentShader.delete();
     vertexShader.delete();
 
-    // zig fmt: skip
     const vertices = [_]f32{
         // positions     // colors
-         0.5, -0.5, 0.0, 1.0, 0.0, 0.0,   // bottom right
-        -0.5, -0.5, 0.0, 0.0, 1.0, 0.0,   // bottom left
-         0.0,  0.5, 0.0, 0.0, 0.0, 1.0    // top
+        0.5, -0.5, 0.0, 1.0, 0.0, 0.0, // bottom right
+        -0.5, -0.5, 0.0, 0.0, 1.0, 0.0, // bottom left
+        0.0, 0.5, 0.0, 0.0, 0.0, 1.0, // top
     };
 
     var vbo: u32 = undefined;
