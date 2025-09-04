@@ -37,6 +37,22 @@ pub fn clear(mask: c.GLbitfield) void {
     c.glClear(mask);
 }
 
+pub fn clearColor(r: f32, g: f32, b: f32, a: f32) void {
+    c.glClearColor(r, g, b, a);
+}
+
+pub fn drawArrays(
+    comptime ty: enum { triangles, },
+    starting_index: i32,
+    count: i32,
+) void {
+    const t = switch (ty) {
+        .triangles => c.GL_TRIANGLES,
+    };
+
+    c.glDrawArrays(t, starting_index, count);
+}
+
 pub const ShaderType = enum(u3) {
     Fragment,
     Vertex,

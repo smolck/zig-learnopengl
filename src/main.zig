@@ -96,11 +96,11 @@ pub fn main() !void {
 
     while (!gl.windowShouldClose(window)) {
         gl.clear(c.GL_COLOR_BUFFER_BIT);
-        c.glClearColor(0.2, 0.3, 0.3, 1.0);
+        gl.clearColor(0.2, 0.3, 0.3, 1.0);
 
         shaderProgram.use();
         c.glBindVertexArray(vao);
-        c.glDrawArrays(c.GL_TRIANGLES, 0, 3);
+        gl.drawArrays(.triangles, 0, 3);
 
         c.glfwSwapBuffers(window);
         c.glfwPollEvents();
