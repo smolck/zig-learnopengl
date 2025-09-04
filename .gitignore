@@ -1,0 +1,7 @@
+.DS_STORE
+src/c/.DS_STORE
+src/c/include/.DS_STORE
+zig-out
+.zig-cache
+zig-learnopengl
+zig-learnopengl.o
