@@ -63,6 +63,9 @@ pub fn build(b: *std.Build) void {
     c_module.addCSourceFile(.{
         .file = b.path("src/c/src/glad.c"),
     });
+    c_module.addCSourceFile(.{
+        .file = b.path("src/c/src/stb_impl.c"),
+    });
 
     const root_mod = b.createModule(.{
             .root_source_file = b.path("src/main.zig"),
@@ -78,6 +81,12 @@ pub fn build(b: *std.Build) void {
 
     addGlfwConfigureCompile(b, exe);
     exe.root_module.addImport("c", c_module);
+
+    // b.installDirectory(.{
+    //     .source_dir = b.path("assets"),
+    //     .install_dir = .{ .prefix = {} },
+    //     .install_subdir = "assets",
+    // });
 
     // This declares intent for the executable to be installed into the
     // standard location when the user invokes the "install" step (the default

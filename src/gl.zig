@@ -1,10 +1,30 @@
 const c = @import("c");
 const std = @import("std");
 
+pub const GlNumberType = enum {
+    float32,
+    float64,
+    uint,
+    int,
+    byte,
+    unsignedByte,
+
+    pub fn toGl(self: @This()) u32 {
+        return switch (self) {
+            .float32 => c.GL_FLOAT,
+            .float64 => c.GL_DOUBLE,
+            .uint => c.GL_UNSIGNED_INT,
+            .int => c.GL_INT,
+            .byte => c.GL_BYTE,
+            .unsignedByte => c.GL_UNSIGNED_BYTE,
+        };
+    }
+};
+
 pub fn vertexAttribPointer(
     index: u32,
     comptime size: enum { one, two, three, four },
-    comptime ty: enum { float32, float64, uint, int, byte, unsignedByte },
+    comptime ty: GlNumberType,
     normalized: bool,
     stride: i32,
     offset: u32,
@@ -16,17 +36,8 @@ pub fn vertexAttribPointer(
         .four => 4,
     };
 
-    const t = switch (ty) {
-        .float32 => c.GL_FLOAT,
-        .float64 => c.GL_DOUBLE,
-        .uint => c.GL_UNSIGNED_INT,
-        .int => c.GL_INT,
-        .byte => c.GL_BYTE,
-        .unsignedByte => c.GL_UNSIGNED_BYTE,
-    };
-
     const o: [*c]c_uint = offset;
-    c.glVertexAttribPointer(index, s, t, if (normalized) c.GL_TRUE else c.GL_FALSE, stride, o);
+    c.glVertexAttribPointer(index, s, ty.toGl(), if (normalized) c.GL_TRUE else c.GL_FALSE, stride, o);
 }
 
 pub fn windowShouldClose(window: *c.GLFWwindow) bool {
@@ -41,16 +52,34 @@ pub fn clearColor(r: f32, g: f32, b: f32, a: f32) void {
     c.glClearColor(r, g, b, a);
 }
 
+pub const DrawPrimitive = enum {
+    Triangles,
+
+    pub fn toGl(ty: @This()) u32 {
+        return switch (ty) {
+            .Triangles => c.GL_TRIANGLES,
+        };
+    }
+};
+
 pub fn drawArrays(
-    comptime ty: enum { triangles, },
+    comptime ty: DrawPrimitive,
     starting_index: i32,
     count: i32,
 ) void {
-    const t = switch (ty) {
-        .triangles => c.GL_TRIANGLES,
-    };
+    c.glDrawArrays(ty.toGl(), starting_index, count);
+}
 
-    c.glDrawArrays(t, starting_index, count);
+pub fn drawElements(
+    comptime ty: DrawPrimitive,
+    count: i32,
+    // TODO(smolck): Is this glnumbertype a superset of what this function should take?
+    // probably wont come up in the tutorial but probably worth making sure if you ever care lol
+    comptime indices_type: GlNumberType,
+    indices_offset: u32,
+) void {
+    const o: [*c]c_uint = indices_offset;
+    c.glDrawElements(ty.toGl(), count, indices_type.toGl(), o);
 }
 
 pub const ShaderType = enum(u3) {

@@ -73,34 +73,100 @@ pub fn main() !void {
     vertexShader.delete();
 
     const vertices = [_]f32{
-        // positions     // colors
-        0.5, -0.5, 0.0, 1.0, 0.0, 0.0, // bottom right
-        -0.5, -0.5, 0.0, 0.0, 1.0, 0.0, // bottom left
-        0.0, 0.5, 0.0, 0.0, 0.0, 1.0, // top
+         // positions      // colors        // texture coords
+         0.5,  0.5, 0.0,   1.0, 0.0, 0.0,   1.0, 1.0,   // top right
+         0.5, -0.5, 0.0,   0.0, 1.0, 0.0,   1.0, 0.0,   // bottom right
+        -0.5, -0.5, 0.0,   0.0, 0.0, 1.0,   0.0, 0.0,   // bottom left
+        -0.5,  0.5, 0.0,   1.0, 1.0, 0.0,   0.0, 1.0    // top left
+    };
+
+    const indices = [_]i32{
+        0, 1, 3, // first triangle
+        1, 2, 3  // second triangle
     };
 
     var vbo: u32 = undefined;
     var vao: u32 = undefined;
-    c.glGenBuffers(1, &vbo);
+    var ebo: u32 = undefined;
+
     c.glGenVertexArrays(1, &vao);
+    c.glGenBuffers(1, &vbo);
+    c.glGenBuffers(1, &ebo);
+
     c.glBindVertexArray(vao);
 
     c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
     c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(@TypeOf(vertices)), &vertices, c.GL_STATIC_DRAW);
 
-    gl.vertexAttribPointer(0, .three, .float32, false, 6 * @sizeOf(f32), 0);
+    c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
+    c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(@TypeOf(indices)), &indices, c.GL_STATIC_DRAW);
+
+    const stride = 8 * @sizeOf(f32);
+
+    gl.vertexAttribPointer(0, .three, .float32, false, stride, 0);
     c.glEnableVertexAttribArray(0);
 
-    gl.vertexAttribPointer(1, .three, .float32, false, 6 * @sizeOf(f32), 3 * @sizeOf(f32));
+    gl.vertexAttribPointer(1, .three, .float32, false, stride, 3 * @sizeOf(f32));
     c.glEnableVertexAttribArray(1);
+
+    gl.vertexAttribPointer(2, .two, .float32, false, stride, 6 * @sizeOf(f32));
+    c.glEnableVertexAttribArray(2);
+
+    var texture1: u32 = undefined;
+    c.glGenTextures(1, &texture1);
+    c.glBindTexture(c.GL_TEXTURE_2D, texture1);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_WRAP_S, c.GL_REPEAT);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_WRAP_T, c.GL_REPEAT);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_MIN_FILTER, c.GL_LINEAR_MIPMAP_LINEAR);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_MAG_FILTER, c.GL_LINEAR);
+
+    c.stbi_set_flip_vertically_on_load(1);
+
+    var width: i32, var height: i32, var channels: i32 = .{ 0, 0, 0 };
+    const container_data = @embedFile("assets/container.jpg");
+    const data = c.stbi_load_from_memory(container_data, container_data.len, &width, &height, &channels, 0);
+    if (data != null) {
+        c.glTexImage2D(c.GL_TEXTURE_2D, 0, c.GL_RGB, width, height, 0, c.GL_RGB, c.GL_UNSIGNED_BYTE, data);
+        c.glGenerateMipmap(c.GL_TEXTURE_2D);
+    } else {
+        std.debug.print("Failed to load container texture", .{});
+    }
+    defer c.stbi_image_free(data);
+
+    var texture2: u32 = undefined;
+    c.glGenTextures(1, &texture2);
+    c.glBindTexture(c.GL_TEXTURE_2D, texture2);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_WRAP_S, c.GL_REPEAT);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_WRAP_T, c.GL_REPEAT);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_MIN_FILTER, c.GL_LINEAR_MIPMAP_LINEAR);
+    c.glTexParameteri(c.GL_TEXTURE_2D, c.GL_TEXTURE_MAG_FILTER, c.GL_LINEAR);
+
+    const awesomeface = @embedFile("assets/awesomeface.png");
+    const awesomeface_data = c.stbi_load_from_memory(awesomeface, awesomeface.len, &width, &height, &channels, 0);
+    if (awesomeface_data != null) {
+        c.glTexImage2D(c.GL_TEXTURE_2D, 0, c.GL_RGB, width, height, 0, c.GL_RGBA, c.GL_UNSIGNED_BYTE, awesomeface_data);
+        c.glGenerateMipmap(c.GL_TEXTURE_2D);
+    } else {
+        std.debug.print("Failed to load container texture", .{});
+    }
+    defer c.stbi_image_free(awesomeface_data);
+
+    shaderProgram.use();
+    shaderProgram.set(i32, "containerTexture", 0);
+    shaderProgram.set(i32, "awesomefaceTexture", 1);
 
     while (!gl.windowShouldClose(window)) {
         gl.clear(c.GL_COLOR_BUFFER_BIT);
         gl.clearColor(0.2, 0.3, 0.3, 1.0);
 
         shaderProgram.use();
+        c.glActiveTexture(c.GL_TEXTURE0);
+        c.glBindTexture(c.GL_TEXTURE_2D, texture1);
+        c.glActiveTexture(c.GL_TEXTURE1);
+        c.glBindTexture(c.GL_TEXTURE_2D, texture2);
+
         c.glBindVertexArray(vao);
-        gl.drawArrays(.triangles, 0, 3);
+        gl.drawElements(.Triangles, 6, .uint, 0);
 
         c.glfwSwapBuffers(window);
         c.glfwPollEvents();
