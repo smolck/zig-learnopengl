@@ -3,6 +3,7 @@ const c = @import("c");
 const gl = @import("gl.zig");
 const glfw = @import("glfw.zig");
 const lm = @import("lm.zig");
+const Camera = @import("camera.zig");
 
 pub fn getTime32() f32 {
     return @floatCast(c.glfwGetTime());
@@ -208,15 +209,17 @@ const vertices = [_]f32{
     var model = lm.Mat4.initIdentity();
     model.rotate(c.glm_rad(-55.0), lm.vec3(1, 0, 0));
 
-    var view = lm.Mat4.initIdentity();
-    view.translateXYZ(0, 0, -3);
+    var camera = Camera.init(.{
+        .start_pos = lm.vec3(0, 0, 3),
+        .target = lm.vec3(0, 0, 0),
+    });
 
     var projection: lm.M4x4 = undefined;
     c.glmc_perspective(
         c.glm_rad(45), size.width / size.height, 0.1, 100.0, &projection);
 
     shaderProgram.set("model", model.inner);
-    shaderProgram.set("view", view.inner);
+    shaderProgram.set("view", camera.view.inner);
     shaderProgram.set("projection", projection);
 
     var previous = getTime32();
@@ -246,6 +249,13 @@ const cubePositions = [_]lm.V3{
         c.glBindTexture(c.GL_TEXTURE_2D, texture1);
         c.glActiveTexture(c.GL_TEXTURE1);
         c.glBindTexture(c.GL_TEXTURE_2D, texture2);
+
+        const radius = 10.0;
+        const camX = std.math.sin(getTime32()) * radius;
+        const camZ = std.math.cos(getTime32()) * radius;
+
+        camera.set_pos(camX, 0, camZ, true);
+        shaderProgram.set("view", camera.view.inner);
 
         // model.rotate(deltaT * c.glm_rad(50.0), lm.vec3(0.5, 1.0, 0.0));
         // shaderProgram.set(lm.M4x4, "model", model.inner);
