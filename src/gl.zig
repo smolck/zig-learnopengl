@@ -181,6 +181,11 @@ pub const ShaderProgram = struct {
             i32 => c.glUniform1i(loc, value),
             f32 => c.glUniform1f(loc, value),
             [3]f32 => c.glUniform3f(loc, value[0], value[1], value[2]),
+            [4][4]f32 => {
+                const num_matrices = 1;
+                const transpose = c.GL_FALSE;
+                c.glUniformMatrix4fv(loc, num_matrices, transpose, &value[0]);
+            },
             else => comptime unreachable,
         }
     }

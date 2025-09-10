@@ -2,6 +2,11 @@ const std = @import("std");
 const c = @import("c");
 const gl = @import("gl.zig");
 const glfw = @import("glfw.zig");
+const lm = @import("lm.zig");
+
+pub fn getTime32() f32 {
+    return @floatCast(c.glfwGetTime());
+}
 
 pub fn framebufferSizeCallback(_: ?*c.GLFWwindow, width: c_int, height: c_int) callconv(.c) void {
     std.debug.print("width, height: {}, {}", .{ width, height });
@@ -155,6 +160,23 @@ pub fn main() !void {
     shaderProgram.set(i32, "containerTexture", 0);
     shaderProgram.set(i32, "awesomefaceTexture", 1);
 
+    var model = lm.Mat4.initIdentity();
+    model.rotate(c.glm_rad(-55.0), lm.vec3(1, 0, 0));
+
+    var view = lm.Mat4.initIdentity();
+    view.translate(0, 0, -3);
+
+    var projection: lm.M4x4 = undefined;
+    c.glmc_perspective(
+        c.glm_rad(45), size.width / size.height, 0.1, 100.0, &projection);
+
+    shaderProgram.set(lm.M4x4, "model", model.inner);
+    shaderProgram.set(lm.M4x4, "view", view.inner);
+    shaderProgram.set(lm.M4x4, "projection", projection);
+
+    var previous = getTime32();
+    var deltaT = getTime32() - previous;
+
     while (!gl.windowShouldClose(window)) {
         gl.clear(c.GL_COLOR_BUFFER_BIT);
         gl.clearColor(0.2, 0.3, 0.3, 1.0);
@@ -170,5 +192,8 @@ pub fn main() !void {
 
         c.glfwSwapBuffers(window);
         c.glfwPollEvents();
+
+        deltaT = getTime32() - previous;
+        previous = getTime32();
     }
 }

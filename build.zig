@@ -23,6 +23,25 @@ fn addGlfwConfigureCompile(b: *std.Build, exe: *std.Build.Step.Compile) void {
     }
 }
 
+fn addCglmConfigureCompile(b: *std.Build, exe: *std.Build.Step.Compile) void {
+    b.build_root.handle.access("deps/cglm/build/libcglm.a", .{
+        .mode = .read_only,
+    }) catch {
+        const makeBuildDir = b.addSystemCommand(&.{ "mkdir", "build" });
+        makeBuildDir.setCwd(b.path("deps/cglm"));
+
+        const configure = b.addSystemCommand(&.{ "cmake", "..", "-DCGLM_STATIC=ON" });
+        configure.setCwd(b.path("deps/cglm/build"));
+        configure.step.dependOn(&makeBuildDir.step);
+
+        const make = b.addSystemCommand(&.{ "make" });
+        make.setCwd(b.path("deps/cglm/build"));
+        make.step.dependOn(&configure.step);
+
+        exe.step.dependOn(&make.step);
+    };
+}
+
 // Although this function looks imperative, note that its job is to
 // declaratively construct a build graph that will be executed by an external
 // runner.
@@ -42,6 +61,7 @@ pub fn build(b: *std.Build) void {
     });
     translate_c.addIncludePath(b.path("deps/glfw/include"));
     translate_c.addIncludePath(b.path("src/c/include"));
+    translate_c.addIncludePath(b.path("deps/cglm/include/"));
 
     // translate_c.addIncludePath(b.path("deps/glfw/include"));
 
@@ -59,6 +79,8 @@ pub fn build(b: *std.Build) void {
     c_module.addIncludePath(b.path("src/c/include"));
 
     c_module.addObjectFile(b.path("deps/glfw/build/src/libglfw3.a"));
+    c_module.addObjectFile(b.path("deps/cglm/build/libcglm.a"));
+
     c_module.linkSystemLibrary("vulkan", .{});
     c_module.addCSourceFile(.{
         .file = b.path("src/c/src/glad.c"),
@@ -80,6 +102,7 @@ pub fn build(b: *std.Build) void {
     });
 
     addGlfwConfigureCompile(b, exe);
+    addCglmConfigureCompile(b, exe);
     exe.root_module.addImport("c", c_module);
 
     // b.installDirectory(.{

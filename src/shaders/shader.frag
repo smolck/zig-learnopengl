@@ -12,5 +12,5 @@ void main() {
   FragColor = 
     mix(texture(containerTexture, texCoord),
         texture(awesomefaceTexture, texCoord),
-        0.2) * vec4(vertexColor, 1.0);
+        0.2); // * vec4(vertexColor, 1.0);
 }
