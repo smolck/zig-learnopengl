@@ -65,7 +65,11 @@ pub const Mat4 = struct {
         c.glmc_scale(&self.inner, &s);
     }
 
-    pub fn translate(self: *Self, x: f32, y: f32, z: f32) void {
+    pub fn translate(self: *Self, v: V3) void {
+        self.translateXYZ(v[0], v[1], v[2]);
+    }
+
+    pub fn translateXYZ(self: *Self, x: f32, y: f32, z: f32) void {
         var t = [3]f32{ x, y, z };
         c.glmc_translate(&self.inner, &t);
     }

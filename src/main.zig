@@ -77,45 +77,90 @@ pub fn main() !void {
     fragmentShader.delete();
     vertexShader.delete();
 
-    const vertices = [_]f32{
-         // positions      // colors        // texture coords
-         0.5,  0.5, 0.0,   1.0, 0.0, 0.0,   1.0, 1.0,   // top right
-         0.5, -0.5, 0.0,   0.0, 1.0, 0.0,   1.0, 0.0,   // bottom right
-        -0.5, -0.5, 0.0,   0.0, 0.0, 1.0,   0.0, 0.0,   // bottom left
-        -0.5,  0.5, 0.0,   1.0, 1.0, 0.0,   0.0, 1.0    // top left
-    };
+const vertices = [_]f32{
+    -0.5, -0.5, -0.5,  0.0, 0.0,
+     0.5, -0.5, -0.5,  1.0, 0.0,
+     0.5,  0.5, -0.5,  1.0, 1.0,
+     0.5,  0.5, -0.5,  1.0, 1.0,
+    -0.5,  0.5, -0.5,  0.0, 1.0,
+    -0.5, -0.5, -0.5,  0.0, 0.0,
 
-    const indices = [_]i32{
-        0, 1, 3, // first triangle
-        1, 2, 3  // second triangle
-    };
+    -0.5, -0.5,  0.5,  0.0, 0.0,
+     0.5, -0.5,  0.5,  1.0, 0.0,
+     0.5,  0.5,  0.5,  1.0, 1.0,
+     0.5,  0.5,  0.5,  1.0, 1.0,
+    -0.5,  0.5,  0.5,  0.0, 1.0,
+    -0.5, -0.5,  0.5,  0.0, 0.0,
+
+    -0.5,  0.5,  0.5,  1.0, 0.0,
+    -0.5,  0.5, -0.5,  1.0, 1.0,
+    -0.5, -0.5, -0.5,  0.0, 1.0,
+    -0.5, -0.5, -0.5,  0.0, 1.0,
+    -0.5, -0.5,  0.5,  0.0, 0.0,
+    -0.5,  0.5,  0.5,  1.0, 0.0,
+
+     0.5,  0.5,  0.5,  1.0, 0.0,
+     0.5,  0.5, -0.5,  1.0, 1.0,
+     0.5, -0.5, -0.5,  0.0, 1.0,
+     0.5, -0.5, -0.5,  0.0, 1.0,
+     0.5, -0.5,  0.5,  0.0, 0.0,
+     0.5,  0.5,  0.5,  1.0, 0.0,
+
+    -0.5, -0.5, -0.5,  0.0, 1.0,
+     0.5, -0.5, -0.5,  1.0, 1.0,
+     0.5, -0.5,  0.5,  1.0, 0.0,
+     0.5, -0.5,  0.5,  1.0, 0.0,
+    -0.5, -0.5,  0.5,  0.0, 0.0,
+    -0.5, -0.5, -0.5,  0.0, 1.0,
+
+    -0.5,  0.5, -0.5,  0.0, 1.0,
+     0.5,  0.5, -0.5,  1.0, 1.0,
+     0.5,  0.5,  0.5,  1.0, 0.0,
+     0.5,  0.5,  0.5,  1.0, 0.0,
+    -0.5,  0.5,  0.5,  0.0, 0.0,
+    -0.5,  0.5, -0.5,  0.0, 1.0
+};
+
+    // const vertices = [_]f32{
+    //      // positions      // colors        // texture coords
+    //      0.5,  0.5, 0.0,   1.0, 0.0, 0.0,   1.0, 1.0,   // top right
+    //      0.5, -0.5, 0.0,   0.0, 1.0, 0.0,   1.0, 0.0,   // bottom right
+    //     -0.5, -0.5, 0.0,   0.0, 0.0, 1.0,   0.0, 0.0,   // bottom left
+    //     -0.5,  0.5, 0.0,   1.0, 1.0, 0.0,   0.0, 1.0    // top left
+    // };
+
+    // const indices = [_]i32{
+    //     0, 1, 3, // first triangle
+    //     1, 2, 3  // second triangle
+    // };
 
     var vbo: u32 = undefined;
     var vao: u32 = undefined;
-    var ebo: u32 = undefined;
+    // var ebo: u32 = undefined;
 
     c.glGenVertexArrays(1, &vao);
     c.glGenBuffers(1, &vbo);
-    c.glGenBuffers(1, &ebo);
+    // c.glGenBuffers(1, &ebo);
 
     c.glBindVertexArray(vao);
 
     c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
     c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(@TypeOf(vertices)), &vertices, c.GL_STATIC_DRAW);
 
-    c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
-    c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(@TypeOf(indices)), &indices, c.GL_STATIC_DRAW);
+    // c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
+    // c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(@TypeOf(indices)), &indices, c.GL_STATIC_DRAW);
 
-    const stride = 8 * @sizeOf(f32);
+    // const stride = 8 * @sizeOf(f32);
+    const stride = 5 * @sizeOf(f32);
 
     gl.vertexAttribPointer(0, .three, .float32, false, stride, 0);
     c.glEnableVertexAttribArray(0);
 
-    gl.vertexAttribPointer(1, .three, .float32, false, stride, 3 * @sizeOf(f32));
+    gl.vertexAttribPointer(1, .two, .float32, false, stride, 3 * @sizeOf(f32));
     c.glEnableVertexAttribArray(1);
 
-    gl.vertexAttribPointer(2, .two, .float32, false, stride, 6 * @sizeOf(f32));
-    c.glEnableVertexAttribArray(2);
+    // gl.vertexAttribPointer(2, .two, .float32, false, stride, 6 * @sizeOf(f32));
+    // c.glEnableVertexAttribArray(2);
 
     var texture1: u32 = undefined;
     c.glGenTextures(1, &texture1);
@@ -164,7 +209,7 @@ pub fn main() !void {
     model.rotate(c.glm_rad(-55.0), lm.vec3(1, 0, 0));
 
     var view = lm.Mat4.initIdentity();
-    view.translate(0, 0, -3);
+    view.translateXYZ(0, 0, -3);
 
     var projection: lm.M4x4 = undefined;
     c.glmc_perspective(
@@ -177,8 +222,23 @@ pub fn main() !void {
     var previous = getTime32();
     var deltaT = getTime32() - previous;
 
+    c.glEnable(c.GL_DEPTH_TEST);
+
+const cubePositions = [_]lm.V3{
+    lm.vec3( 0.0,  0.0,  0.0), 
+    lm.vec3( 2.0,  5.0, -15.0), 
+    lm.vec3(-1.5, -2.2, -2.5),  
+    lm.vec3(-3.8, -2.0, -12.3),  
+    lm.vec3( 2.4, -0.4, -3.5),  
+    lm.vec3(-1.7,  3.0, -7.5),  
+    lm.vec3( 1.3, -2.0, -2.5),  
+    lm.vec3( 1.5,  2.0, -2.5), 
+    lm.vec3( 1.5,  0.2, -1.5), 
+    lm.vec3(-1.3,  1.0, -1.5)  
+};
+
     while (!gl.windowShouldClose(window)) {
-        gl.clear(c.GL_COLOR_BUFFER_BIT);
+        gl.clear(c.GL_COLOR_BUFFER_BIT | c.GL_DEPTH_BUFFER_BIT);
         gl.clearColor(0.2, 0.3, 0.3, 1.0);
 
         shaderProgram.use();
@@ -187,8 +247,21 @@ pub fn main() !void {
         c.glActiveTexture(c.GL_TEXTURE1);
         c.glBindTexture(c.GL_TEXTURE_2D, texture2);
 
+        // model.rotate(deltaT * c.glm_rad(50.0), lm.vec3(0.5, 1.0, 0.0));
+        // shaderProgram.set(lm.M4x4, "model", model.inner);
+
         c.glBindVertexArray(vao);
-        gl.drawElements(.Triangles, 6, .uint, 0);
+        for (cubePositions, 0..) |pos, i| {
+            var m = lm.Mat4.initIdentity();
+            m.translate(pos);
+
+            const angle = 20.0 * @as(f32, @floatFromInt(i));
+            m.rotate(c.glm_rad(angle), lm.vec3(1.0, 0.3, 0.5));
+            shaderProgram.set(lm.M4x4, "model", m.inner);
+
+            gl.drawArrays(.Triangles, 0, 36);
+        }
+        // gl.drawElements(.Triangles, 6, .uint, 0);
 
         c.glfwSwapBuffers(window);
         c.glfwPollEvents();
