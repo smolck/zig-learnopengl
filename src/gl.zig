@@ -173,12 +173,13 @@ pub const ShaderProgram = struct {
         c.glUseProgram(self.pid);
     }
 
-    pub fn set(self: Self, comptime T: type, name: [:0]const u8, value: T) void {
+    pub fn set(self: Self, name: [:0]const u8, value: anytype) void {
         const loc = c.glGetUniformLocation(self.pid, name);
 
-        switch (T) {
+        switch (@TypeOf(value)) {
             bool => c.glUniform1i(loc, @as(i32, value)),
             i32 => c.glUniform1i(loc, value),
+            comptime_int => c.glUniform1i(loc, value),
             f32 => c.glUniform1f(loc, value),
             [3]f32 => c.glUniform3f(loc, value[0], value[1], value[2]),
             [4][4]f32 => {
@@ -186,7 +187,7 @@ pub const ShaderProgram = struct {
                 const transpose = c.GL_FALSE;
                 c.glUniformMatrix4fv(loc, num_matrices, transpose, &value[0]);
             },
-            else => comptime unreachable,
+            else => @compileError("Cannot set value of shader type " ++ @typeName(@TypeOf(value))),
         }
     }
 };

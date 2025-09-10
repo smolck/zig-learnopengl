@@ -202,8 +202,8 @@ const vertices = [_]f32{
     defer c.stbi_image_free(awesomeface_data);
 
     shaderProgram.use();
-    shaderProgram.set(i32, "containerTexture", 0);
-    shaderProgram.set(i32, "awesomefaceTexture", 1);
+    shaderProgram.set("containerTexture", 0);
+    shaderProgram.set("awesomefaceTexture", 1);
 
     var model = lm.Mat4.initIdentity();
     model.rotate(c.glm_rad(-55.0), lm.vec3(1, 0, 0));
@@ -215,9 +215,9 @@ const vertices = [_]f32{
     c.glmc_perspective(
         c.glm_rad(45), size.width / size.height, 0.1, 100.0, &projection);
 
-    shaderProgram.set(lm.M4x4, "model", model.inner);
-    shaderProgram.set(lm.M4x4, "view", view.inner);
-    shaderProgram.set(lm.M4x4, "projection", projection);
+    shaderProgram.set("model", model.inner);
+    shaderProgram.set("view", view.inner);
+    shaderProgram.set("projection", projection);
 
     var previous = getTime32();
     var deltaT = getTime32() - previous;
@@ -257,7 +257,7 @@ const cubePositions = [_]lm.V3{
 
             const angle = 20.0 * @as(f32, @floatFromInt(i));
             m.rotate(c.glm_rad(angle), lm.vec3(1.0, 0.3, 0.5));
-            shaderProgram.set(lm.M4x4, "model", m.inner);
+            shaderProgram.set("model", m.inner);
 
             gl.drawArrays(.Triangles, 0, 36);
         }
